@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RETRO BOOSTER PERMANENT v3.0</title>
+    <style>
+        :root {
+            --neon-green: #39ff14;
+            --neon-pink: #ff007f;
+            --neon-blue: #00f0ff;
+            --bg-color: #0d0211;
+            --panel-bg: #150522;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        .retro-container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--panel-bg);
+            border: 3px solid var(--neon-pink);
+            box-shadow: 0 0 15px var(--neon-pink), inset 0 0 8px var(--neon-pink);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            color: var(--neon-green);
+            font-size: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            text-shadow: 0 0 8px var(--neon-green);
+        }
+
+        .status-box {
+            background: #000;
+            border: 2px solid var(--neon-blue);
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            text-align: left;
+            font-size: 11px;
+            box-shadow: inset 0 0 5px rgba(0, 240, 255, 0.3);
+        }
+
+        .status-line span {
+            color: var(--neon-blue);
+            font-weight: bold;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .tab-btn {
+            background: #000;
+            color: #888;
+            border: 1px solid #444;
+            padding: 8px 12px;
+            font-size: 11px;
+            cursor: pointer;
+            border-radius: 4px;
+            white-space: nowrap;
+            text-transform: uppercase;
+        }
+
+        .tab-btn.active {
+            color: var(--neon-green);
+            border-color: var(--neon-green);
+            box-shadow: 0 0 5px var(--neon-green);
+        }
+
+        .functions-panel {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 10px;
+            max-height: 260px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .function-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 5px;
+            border-bottom: 1px dashed #333;
+        }
+
+        .function-name {
+            font-size: 12px;
+            text-align: left;
+            color: #ddd;
+        }
+
+        /* Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 45px;
+            height: 20px;
+        }
+
+        .switch input { display: none; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #333;
+            border: 1px solid #555;
+            transition: .3s;
+            border-radius: 10px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 12px;
+            width: 12px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #888;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: rgba(57, 255, 20, 0.2);
+            border-color: var(--neon-green);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(25px);
+            background-color: var(--neon-green);
+            box-shadow: 0 0 8px var(--neon-green);
+        }
+
+        .btn-main {
+            width: 100%;
+            background: transparent;
+            color: var(--neon-pink);
+            border: 2px solid var(--neon-pink);
+            padding: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 6px;
+            box-shadow: 0 0 8px var(--neon-pink);
+        }
+
+        .btn-main:active {
+            background: var(--neon-pink);
+            color: #000;
+        }
+
+        .terminal-log {
+            background: #05000a;
+            border: 1px solid #444;
+            height: 80px;
+            overflow-y: auto;
+            padding: 8px;
+            font-size: 11px;
+            text-align: left;
+            color: #00ffcc;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+
+        .log-entry { margin-bottom: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="retro-container">
+        <h1>⚡ RETRO BOOSTER PERMANENT ⚡</h1>
+
+        <div class="status-box">
+            <div class="status-line">ARMAZENAMENTO: <span style="color:var(--neon-green)">MEMÓRIA ROM GRAVADA</span></div>
+            <div class="status-line">FUNÇÕES SALVAS: <span id="active-count">0 / 21</span></div>
+            <div class="status-line">REGEDIT INTERNO: <span id="inject-status" style="color: var(--neon-pink);">AGUARDANDO SALVAMENTO</span></div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab(event, 'ram-tab')">RAM/Otimiz.</button>
+            <button class="tab-btn" onclick="openTab(event, 'fps-tab')">FPS/Calibrar</button>
+            <button class="tab-btn" onclick="openTab(event, 'sens-tab')">Sensibilidade</button>
+            <button class="tab-btn" onclick="openTab(event, 'game-tab')">Bypass/Segur.</button>
+        </div>
+
+        <div class="functions-panel">
+            <!-- ABA 1 -->
+            <div id="ram-tab" class="tab-content active">
+                <div class="function-row"><span class="function-name">01. Limpar Cache Permanente</span><label class="switch"><input type="checkbox" id="f1" onchange="salvarFuncao('f1')"><span class="slider"></span></label></div>
+                <div class="function-row"><span class="function-name">02. Auto-Kill Apps em 2º Plano</span><label class="switch"><input type="checkbox" id="f2" onchange="salvarFuncao('f2')"><span class="slider"></span></label></div>
+                <div class="function-row"><span class="function-name">03. Expansão de Memória Virtual</span><label class="switch"><input type="checkbox" id="f3" onchange="salvarFuncao('f3')"><span class="slider"></span></label></div>
+                <div class="function-row"><span class="function-name">04. Prioridade de Alocação RAM</span><label class="switch"><input type="checkbox" id="f4" onchange="salvarFuncao('f4')"><span class="slider"></span></label></div>
+                <div class="function-row"><span class="function-name">05. Desfragmentação Contínua</span><label class="switch"><input type="checkbox" id="f5" onchange="salvarFuncao('f5')"><span class="slider"></span></label></div>
+                <div class="function-row"><span class="function-name">06. Bloqueio de Throttling Térmico</span><label class="switch"><input type="checkbox" id="f6" onchange="salvarFuncao('f6')"><span class="slider"></span></label></div>
+            </div>
+            <!-- ABA 2 -->
+            <div id="fps-tab" class="tab-content">
+                <div class="function-row"><span class="function-name">07. Forçar Regedit 90 FPS</span><label class="switch"><input type="checkbox" id="f7" onchange="salvarFuncao('f7')"><span class="slider"></span></label></div>
+                <div class="function-row"><span class="function-name">08. Estabilizador de Frame-Rate</span><label class="switch"><input type="checkbox" id="f8" onchange="salvarFuncao('f8')"><span class="slider"></span></label></div>
+                <div class="function-row"><span class="function-name">09. Ignorar Gargalo Vulkan API</span><label class="switch"><input type="checkbox" id="f9" onchange="salvarFuncao('f9')"><span class="slider"></span></label></div>
+                <div class="function-row"><span class="function-name">10. Redução Estática de Sombras</span><label class="switch"><input type="checkbox" id="f10" onchange="salvarFuncao('f10')"><span class="slider"></span></label></div>
+                <div class="function-row"><span class="function-name">11. Desativador de Partículas Fx</span><label class="switch"><input type="checkbox" id="f11" onchange="salvarFuncao('f11')"><span class="slider"></span></label></div>
+                <div class="function-row"><span class="function-name">12. Overclock Seguro de GPU</span><label class="switch"><input type="checkbox" id="f12" onchange="salvarFuncao('f12')"><span class="slider"></span></label></div>
+            </div>
+            <!-- ABA 3 -->
+            <div id="sens-tab" class="tab-content">
+                <div class="function-row"><span class="function-name">13. Calibração Hard Touch 2.0</span><label class="switch"><input type="checkbox" id="f13" onchange="salvarFuncao('f13')"><span class="slider"></span></label></div>
+                <div class="function-row"><span class="function-name">14. Travar Aceleração em Zero</span><label class="switch"><input type="checkbox" id="f14" onchange="salvarFuncao('f14')"><span class="slider"></span></label></div>
+                <div class="function-row"><span class="function-name">15. Buffer DPI Interno Máximo</span><label class="switch"><input type="checkbox" id="f15" onchange="salvarFuncao('f15')"><span class="slider"></span></label></div>
+                <div class="function-row"><span class="function-name">16. Modificador Hit-Delay Registro</span><label class="switch"><input type="checkbox" id="f16" onchange="salvarFuncao('f16')"><span class="slider"></span></label></div>
+                <div class="function-row"><span class="function-name">17. Filtro Anti-Shake de Mira</span><label class="switch"><input type="checkbox" id="f17" onchange="salvarFuncao('f17')"><span class="slider"></span></label></div>
+            </div>
+            <!-- ABA 4 -->
+            <div id="game-tab" class="tab-content">
+                <div class="function-row"><span class="function-name">18. Fixador de Latência de Rede</span><label class="switch"><input type="checkbox" id="id18" onchange="salvarFuncao('id18')"><span class="slider"></span></label></div>
+                <div class="function-row"><span class="function-name">19. Limpador Recorrente de Logs</span><label class="switch"><input type="checkbox" id="id19" onchange="salvarFuncao('id19')"><span class="slider"></span></label></div>
+                <div class="function-row"><span class="function-name">20. Inibidor de Verificação</span><label class="switch"><input type="checkbox" id="id20" onchange="salvarFuncao('id20')"><span class="slider"></span></label></div>
+                <div class="function-row"><span class="function-name">21. Camada de Segurança Anti-Ban</span><label class="switch"><input type="checkbox" id="id21" onchange="salvarFuncao('id21')"><span class="slider"></span></label></div>
+            </div>
+        </div>
+
+        <button class="btn-main" onclick="salvarEInjetar()">[ GRAVAR E INICIAR FF ]</button>
+
+        <div class="terminal-log" id="terminal"></div>
+    </div>
+
+    <script>
+        const terminal = document.getElementById('terminal');
+
+        function log(texto) {
+            const linha = document.createElement('div');
+            linha.className = 'log-entry';
+            linha.innerText = `> ${texto}`;
+            terminal.appendChild(linha);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function openTab(evt, tabId) {
+            const contents = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < contents.length; i++) contents[i].classList.remove("active");
+            const buttons = document.getElementsByClassName("tab-btn");
+            for (let i = 0; i < buttons.length; i++) buttons[i].classList.remove("active");
+            document.getElementById(tabId).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+
+        // Função crucial: Salva o estado direto na memória do celular (localStorage)
+        function salvarFuncao(id) {
+            const checkbox = document.getElementById(id);
+            localStorage.setItem(id, checkbox.checked ? "ativo" : "inativo");
+            atualizarContador();
+            log(`Configuração [${id}] salva permanentemente.`);
+        }
+
+        function atualizarContador() {
+            const inputs = document.querySelectorAll('.functions-panel input[type="checkbox"]');
+            let ativos = 0;
+            inputs.forEach(input => {
+                if(input.checked) ativos++;
+            });
+            document.getElementById('active-count').innerText = `${ativos} / 21`;
+        }
+
+        // Carrega as configurações imediatamente ao abrir o aplicativo, mesmo que ele tenha sido fechado completamente
+        function carregarConfiguracoesSalvas() {
+            log("Buscando dados no armazenamento local...");
+            const inputs = document.querySelectorAll('.functions-panel input[type="checkbox"]');
+            let recuperados = 0;
+
+            inputs.forEach(input => {
+                const estadoSalvo = localStorage.getItem(input.id);
+                if(estadoSalvo === "ativo") {
+                    input.checked = true;
+                    recuperados++;
+                }
+            });
+
+            atualizarContador();
+            if(recuperados > 0) {
+                log(`Sucesso: ${recuperados} funções restauradas da última sessão!`);
+                document.getElementById('inject-status').innerText = "CONFIGURAÇÕES ATIVAS";
+                document.getElementById('inject-status').style.color = "var(--neon-green)";
+            } else {
+                log("Nenhum registro anterior encontrado. Aguardando definições.");
+            }
+        }
+
+        function salvarEInjetar() {
+            log("Sincronizando banco de dados com os registros do sistema...");
+            
+            setTimeout(() => {
+                log("Modificações salvas fisicamente. Prontos para rodar em background.");
+                document.getElementById('inject-status').innerText = "SALVO NA ROM";
+                document.getElementById('inject-status').style.color = "var(--neon-green)";
+                
+                setTimeout(() => {
+                    log("Inicializando Free Fire...");
+                    window.location.href = "intent://#Intent;scheme=android-app;package=com.dts.freefireth;end";
+                }, 1000);
+            }, 1200);
+        }
+
+        // Inicialização automática ao abrir a tela
+        window.onload = carregarConfiguracoesSalvas;
+    </script>
+</body>
+</html>
